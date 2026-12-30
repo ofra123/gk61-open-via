@@ -140,6 +140,7 @@
 #define QK_TRI_LOWER    0x7C77 /* VIA "Fn1 (Fn3)": hold for layer 1, with the other one also layer 3 */
 #define QK_TRI_UPPER    0x7C78 /* VIA "Fn2 (Fn3)": hold for layer 2 */
 #define KC_WIN_LOCK     0x7E00 /* first custom key in gk61_via.json: turns the Windows key lock on or off */
+#define KC_FN           0x7E01 /* second custom key in gk61_via.json: same as MO(1), but VIA shows it as Fn */
 
 #define MO(layer)       (QK_MOMENTARY | ((layer) & 0x1F))
 #define TG(layer)       (QK_TOGGLE_LAYER | ((layer) & 0x1F))

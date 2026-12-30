@@ -29,6 +29,8 @@ int main(void) { keymap_init();
     /* the four keys right of Space, alone and with Fn */
     static const uint8_t mod[4] = { 0x40, 0, 0x80, 0x10 }; static const uint16_t arrow[4] = { KC_LEFT, 0, KC_DOWN, KC_RGHT };
     for (int i = 0; i < 4; i++) { if (i == 1) continue; key(4, 9 + i, 1); OK(rep[0] == mod[i] && !rep[2]); key(4, 9 + i, 0); key(4, 10, 1); key(4, 9 + i, 1); OK(rep[0] == 0 && rep[2] == arrow[i]); key(4, 9 + i, 0); key(4, 10, 0); OK(!rep[0] && !rep[2]); }
+    /* the key VIA calls Fn is the default, MO(1) does the same, and two of them do not get in each other's way */
+    OK(keymap_get_keycode(0, 4, 10) == KC_FN); keymap_set_keycode(0, 4, 12, MO(1)); key(4, 12, 1); OK(keymap_active_layers() == 2 && !rep[0]); key(4, 10, 1); key(4, 12, 0); OK(keymap_active_layers() == 2); key(0, 1, 1); OK(rep[2] == KC_F1); key(0, 1, 0); key(4, 10, 0); OK(!keymap_active_layers());
     /* VIA's "Fn1 (Fn3)" and "Fn2 (Fn3)" */
     keymap_set_keycode(0, 4, 12, 0x7C77); keymap_set_keycode(0, 4, 2, 0x7C78); keymap_set_keycode(2, 1, 1, KC_A); keymap_set_keycode(3, 1, 1, KC_C);
     key(4, 12, 1); OK(keymap_active_layers() == 2); key(0, 1, 1); OK(rep[2] == KC_F1); key(0, 1, 0); key(4, 2, 1); OK(keymap_active_layers() == 0x0E); key(1, 1, 1); OK(rep[2] == KC_C); key(1, 1, 0);

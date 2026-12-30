@@ -18,7 +18,7 @@ static std::wstring name_of(int k) {
     static const wchar_t* sym[] = { L"Enter", L"Esc", L"Bksp", L"Tab", L"Space", L"-", L"=", L"[", L"]", L"\\", L"", L";", L"'", L"`", L",", L".", L"/", L"Caps" };
     if (k >= 40 && k < 58) return sym[k - 40];
     if (k >= 0xE0 && k < 0xE8) return mods[k - 0xE0];
-    if (k == 0x5221 || k == 0x7C77) return L"Fn";
+    if (k == 0x5221 || k == 0x7E01 || k == 0x7C77) return L"Fn";
     wchar_t b[8]; swprintf(b, 8, L"%04X", k); return b;
 }
 static void report(const char* why) { int seen = 0; for (auto k : keys) seen += k->n > 0; std::printf("%s: %d of %zu keys\n", why, seen, keys.size()); for (auto k : keys) if (!k->n || k->bounce) std::printf("  %ls (%d,%d): presses %d, doubles %d\n", k->name.c_str(), k->r, k->c, k->n.load(), k->bounce.load()); std::fflush(stdout); }
@@ -43,7 +43,7 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
         BitBlt(s, 0, 0, R.right, R.bottom, d, 0, 0, SRCCOPY); DeleteDC(d); DeleteObject(b); DeleteObject(f1); DeleteObject(f2); EndPaint(h, &p); return 0; }
     return DefWindowProcW(h, m, w, l); }
 int main(int n, char** v) try { demo = n > 1 && std::string(v[1]) == "demo"; const int secs = demo ? 4 : 1800;
-    const std::vector<std::vector<std::pair<int, double>>> rows = { { {0,1},{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1},{9,1},{10,1},{11,1},{12,1},{13,2} }, { {0,1.5},{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1},{9,1},{10,1},{11,1},{12,1},{13,1.5} }, { {0,1.75},{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1},{9,1},{10,1},{11,1},{12,2.25} }, { {0,2.25},{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1},{9,1},{10,1},{12,2.75} }, { {0,1.25},{1,1.25},{2,1.25},{5,6.25},{9,1.25},{10,1.25},{11,1.25},{12,1.25} } };
+    const std::vector<std::vector<std::pair<int, double>>> rows = { { {0,1},{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1},{9,1},{10,1},{11,1},{12,1},{13,2} }, { {0,1.5},{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1},{9,1},{10,1},{11,1},{12,1},{13,1.5} }, { {0,1.75},{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1},{9,1},{10,1},{11,1},{12,2.25} }, { {0,2.25},{1,1},{2,1},{3,1},{4,1},{5,1},{6,1},{7,1},{8,1},{9,1},{10,1},{12,2.75} }, { {0,1.25},{1,1.25},{2,1.25},{5,6.25},{9,1.25},{11,1.25},{12,1.25},{10,1.25} } };
     { auto d = open_hid_rw(find_via_path()); for (int r = 0; r < 5; ++r) { double x = 0; for (auto [c, w] : rows[r]) { auto a = via_exchange(*d, {4, 0, std::uint8_t(r), std::uint8_t(c)}); auto k = new Key; k->r = r; k->c = c; k->x = x; k->w = w; k->name = name_of(a[4] << 8 | a[5]); keys.push_back(k); x += w; } if (x != 15) throw std::runtime_error("bad row"); } }
     SetProcessDPIAware(); WNDCLASSW c{}; c.lpfnWndProc = proc; c.hInstance = GetModuleHandleW(nullptr); c.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512)); c.lpszClassName = L"gk61check"; RegisterClassW(&c);
     int W = GetSystemMetrics(SM_CXSCREEN) * 55 / 100, H = W * 50 / 100; win = CreateWindowExW(WS_EX_TOPMOST, c.lpszClassName, L"GK61 keyboard check", WS_OVERLAPPEDWINDOW | WS_VISIBLE, GetSystemMetrics(SM_CXSCREEN) * 22 / 100, 80, W, H, nullptr, nullptr, c.hInstance, nullptr); SetForegroundWindow(win); SetTimer(win, 1, secs * 1000, [](HWND h, UINT, UINT_PTR, DWORD) { DestroyWindow(h); });

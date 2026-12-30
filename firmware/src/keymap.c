@@ -7,7 +7,7 @@
 #include "storage.h"
 
 /* Default 61-key GK61 layout across 4 layers (5 rows x 14 cols matching matrix.c).
- * Note: Fn at (4,10) is an ordinary remappable MO(1) key - NOT hardcoded!
+ * Note: Fn at (4,10) is an ordinary remappable key (KC_FN, same as MO(1)) - NOT hardcoded!
  * Fn + Esc (Layer 1, (0,0)) = KC_GRV; hold Esc on plug-in for CDBoot recovery. */
 static const uint16_t g_default_keymap[KEYMAP_LAYERS][MATRIX_ROWS][MATRIX_COLS] = {
     /* Layer 0: Base QWERTY */
@@ -16,7 +16,7 @@ static const uint16_t g_default_keymap[KEYMAP_LAYERS][MATRIX_ROWS][MATRIX_COLS] 
         { KC_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,    KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_LBRC, KC_RBRC, KC_BSLS },
         { KC_CAPS, KC_A,    KC_S,    KC_D,    KC_F,    KC_G,    KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT, KC_ENT,  KC_NO   },
         { KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_NO,   KC_RSFT, KC_NO   },
-        { KC_LCTL, KC_LGUI, KC_LALT, KC_NO,   KC_NO,   KC_SPC,  KC_NO,   KC_NO,   KC_NO,   KC_RALT, MO(1),   KC_RGUI, KC_RCTL, KC_NO   },
+        { KC_LCTL, KC_LGUI, KC_LALT, KC_NO,   KC_NO,   KC_SPC,  KC_NO,   KC_NO,   KC_NO,   KC_RALT, KC_FN,   KC_RGUI, KC_RCTL, KC_NO   },
     },
     /* Layer 1: Fn layer (F1-F12, Arrows on / RAlt RWin RCtrl, Nav, Media;
      * Z X C V B N = lights on/off, next effect, next color, dimmer, brighter, faster;
@@ -175,6 +175,8 @@ static void rebuild_reports(uint32_t now_ms) {
 
             if (kc >= QK_MOMENTARY && kc < (QK_MOMENTARY + KEYMAP_LAYERS)) {
                 mom_layers |= (uint8_t)(1U << (kc - QK_MOMENTARY));
+            } else if (kc == KC_FN) {
+                mom_layers |= 0x02U;
             } else if (kc == QK_TRI_LOWER || kc == QK_TRI_UPPER) {
                 tri |= (kc == QK_TRI_LOWER) ? 0x02U : 0x04U;
             } else if (kc >= QK_MODS_MIN && kc <= QK_MODS_MAX) {

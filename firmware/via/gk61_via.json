@@ -114,15 +114,15 @@
         {
           "w": 1.25
         },
-        "4,10",
-        {
-          "w": 1.25
-        },
         "4,11",
         {
           "w": 1.25
         },
-        "4,12"
+        "4,12",
+        {
+          "w": 1.25
+        },
+        "4,10"
       ]
     ]
   },
@@ -447,6 +447,11 @@
       "name": "Win\nLock",
       "title": "Lock or unlock both Windows keys",
       "shortName": "WinLk"
+    },
+    {
+      "name": "Fn",
+      "title": "Hold for the Fn shortcuts (layer 1)",
+      "shortName": "Fn"
     }
   ]
 }

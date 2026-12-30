@@ -284,15 +284,23 @@ static uint8_t wave8(uint8_t x) {
     uint32_t v = (x < 128U) ? (uint32_t)x * 2U : (uint32_t)(255U - x) * 2U;
     return (uint8_t)((v * v * (765U - 2U * v)) >> 16);
 }
-/* Space is one key but has several light positions */
-static uint8_t key_of(uint8_t r, uint8_t i) { return (r == 4 && i >= 3 && i <= 8) ? 5U : i; }
+/* Which key sits over a light. Space is one key but has several light positions. The keys right of it are
+ * Alt, Win, Ctrl, Fn from left to right, wired as columns 9, 11, 12, 10. light_of is the way back. */
+static uint8_t key_of(uint8_t r, uint8_t i) {
+    if (r != 4 || i < 3 || i == 9 || i > 12) return i;
+    return i <= 8 ? 5U : i == 12 ? 10U : (uint8_t)(i + 1U);
+}
+static uint8_t light_of(uint8_t r, uint8_t c) {
+    if (r != 4 || c < 10 || c > 12) return c;
+    return c == 10 ? 12U : (uint8_t)(c - 1U);
+}
 
 void rgb_notify_keypress(uint8_t row, uint8_t col) {
     g_last_key_ms = timer_read_ms();
     if (row >= MATRIX_ROWS || col >= MATRIX_COLS) return;
     g_reactive[row][col] = 255;
     if (g_cfg.mode == RGB_EFFECT_KEY_RIPPLE || g_cfg.mode == RGB_EFFECT_KEY_RIPPLE_RAINBOW) {
-        g_ripple[g_ripple_next].x = k_x[row][col];
+        g_ripple[g_ripple_next].x = k_x[row][light_of(row, col)];
         g_ripple[g_ripple_next].y = (uint8_t)(row * 16U);
         g_ripple[g_ripple_next].hue = rnd();
         g_ripple[g_ripple_next].age = 1;
@@ -300,12 +308,12 @@ void rgb_notify_keypress(uint8_t row, uint8_t col) {
     } else if (g_cfg.mode == RGB_EFFECT_KEY_CROSS) {
         for (uint8_t i = 0; i < 14; i++) g_glow[row][i] = 255;
         for (uint8_t r = 0; r < MATRIX_ROWS; r++) for (uint8_t i = 0; i < 14; i++) {
-            uint8_t a = k_x[r][i], b = k_x[row][col];
+            uint8_t a = k_x[r][i], b = k_x[row][light_of(row, col)];
             if ((a > b ? a - b : b - a) <= 9) g_glow[r][i] = 255;
         }
     } else if (g_cfg.mode == RGB_EFFECT_KEY_HEATMAP) {
         for (uint8_t r = 0; r < MATRIX_ROWS; r++) for (uint8_t i = 0; i < 14; i++) {
-            uint8_t a = k_x[r][i], b = k_x[row][col], dy = (uint8_t)(r > row ? r - row : row - r);
+            uint8_t a = k_x[r][i], b = k_x[row][light_of(row, col)], dy = (uint8_t)(r > row ? r - row : row - r);
             uint8_t dx = (uint8_t)(a > b ? a - b : b - a);
             if (r == row && key_of(r, i) == col) g_glow[r][i] = add8(g_glow[r][i], 44);
             else if (dx <= 18 && dy <= 1) g_glow[r][i] = add8(g_glow[r][i], 12);

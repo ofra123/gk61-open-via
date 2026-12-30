@@ -39,6 +39,6 @@ int main(void) { keymap_init(); macro_init(); int every = 1;
     for (int r = 0; r < 5; r++) for (int c = 0; c < 14; c++) for (int from = 0; from < 5; from++) { uint8_t p[32] = { 2, 3, from }; m[r] = 1u << c; via_process_packet(p); for (int i = from; i < 5; i++) if ((p[3 + (i - from) * 2] << 8 | p[4 + (i - from) * 2]) != m[i]) bad++; if (p[2] != from) bad++; m[r] = 0; }
     { uint8_t p[32] = { 2, 3, 200 }; via_process_packet(p); OK(p[0] == 2 && p[2] == 200 && !p[3]); }
     /* resets, saved each time */
-    dirty = 0; via(6, 0, 0, 0, 0, 0); OK(keymap_get_keycode(0, 1, 1) == KC_Q && keymap_get_keycode(1, 4, 1) == KC_WIN_LOCK && dirty == 1 && macro_raw_buffer()[0] == 'H' && !rgbreset);
+    dirty = 0; via(6, 0, 0, 0, 0, 0); OK(keymap_get_keycode(0, 1, 1) == KC_Q && keymap_get_keycode(1, 4, 1) == KC_WIN_LOCK && keymap_get_keycode(0, 4, 10) == KC_FN && dirty == 1 && macro_raw_buffer()[0] == 'H' && !rgbreset);
     via(0x10, 0, 0, 0, 0, 0); OK(!macro_raw_buffer()[0] && dirty == 2); macros("z", 2); via(5, 0, 1, 1, 0, 5); via(0x0A, 0, 0, 0, 0, 0); OK(!macro_raw_buffer()[0] && keymap_get_keycode(0, 1, 1) == KC_Q && rgbreset == 1); OK(!boot);
     printf(bad ? "via test FAILED\n" : "via test passed\n"); return bad != 0; }

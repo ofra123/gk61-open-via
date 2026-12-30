@@ -102,7 +102,7 @@ A lot of white at high brightness is dimmed on purpose, to keep the power draw d
 
 ## Default Fn keys
 
-The four keys to the right of Space are Alt, **Fn**, Win and Ctrl, whatever is printed on them. Everything can be changed in VIA.
+From left to right, the four keys to the right of Space are Alt, Win, Ctrl and **Fn**. Everything can be changed in VIA, where Fn is under **Custom**.
 
 | Hold Fn and press | Does |
 | --- | --- |
@@ -140,6 +140,7 @@ Found by measuring one keyboard. I hope it helps other projects.
 
 - Columns 0-9 are `C0`-`C9`, then `A8`, `C11`, `C12`, `A9`, driven high
 - Rows from the top are `A6`, `A5`, `A4`, `A3`, `A2`
+- The keys right of Space (Alt, Win, Ctrl, Fn) are matrix columns 9, 11, 12 and 10 in VIA
 - With its column on, an unpressed key pulls the row low. A pressed key reads high.
 
 **Lights**
