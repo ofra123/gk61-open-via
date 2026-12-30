@@ -65,15 +65,15 @@ void via_process_packet(uint8_t data[RAW_EPSIZE]) {
                     data[4] = (uint8_t)(g_layout_options >> 8);
                     data[5] = (uint8_t)(g_layout_options & 0xFF);
                     break;
-                case 0x03: /* id_switch_matrix_state (live VIA Key Tester) */
-                    for (uint8_t r = 0; r < MATRIX_ROWS; r++) {
+                case 0x03: /* id_switch_matrix_state (VIA's Test Matrix). Protocol 12: data[2] = first row, rows follow it */
+                    for (uint8_t r = data[2], i = 3; r < MATRIX_ROWS && i < RAW_EPSIZE - 1U; r++, i += 2) {
                         uint16_t row = matrix_get_row(r);
-                        data[2 + r * 2]     = (uint8_t)(row >> 8);
-                        data[2 + r * 2 + 1] = (uint8_t)(row & 0xFF);
+                        data[i]     = (uint8_t)(row >> 8);
+                        data[i + 1] = (uint8_t)(row & 0xFF);
                     }
                     break;
                 case 0x04: /* id_firmware_version */
-                    data[2] = 0; data[3] = 0; data[4] = 4; data[5] = 0;
+                    data[2] = 0; data[3] = 0; data[4] = 5; data[5] = 0;
                     break;
                 default:
                     data[0] = VIA_ID_UNHANDLED;

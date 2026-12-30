@@ -22,9 +22,9 @@ static std::wstring name_of(int k) {
     wchar_t b[8]; swprintf(b, 8, L"%04X", k); return b;
 }
 static void report(const char* why) { int seen = 0; for (auto k : keys) seen += k->n > 0; std::printf("%s: %d of %zu keys\n", why, seen, keys.size()); for (auto k : keys) if (!k->n || k->bounce) std::printf("  %ls (%d,%d): presses %d, doubles %d\n", k->name.c_str(), k->r, k->c, k->n.load(), k->bounce.load()); std::fflush(stdout); }
-static void watch() { std::unique_ptr<HidDevice> d; int fails = 0; DWORD done = 0;
-    while (!quit) { try { if (!d) d = open_hid_rw(find_via_path()); auto a = via_exchange(*d, {2, 3}); if (a[0] != 2 || a[1] != 3) continue; fails = 0; bool ch = state.exchange(1) != 1; DWORD now = GetTickCount(); int seen = 0;
-            for (auto k : keys) { bool on = (a[2 + k->r * 2] << 8 | a[3 + k->r * 2]) >> k->c & 1; if (on != k->down) { ch = true; if (on) { if (k->n && now - k->up < 40) ++k->bounce; ++k->n; } else k->up = now; k->down = on; } seen += k->n > 0; }
+static void watch() { std::unique_ptr<HidDevice> d; int fails = 0, at = 2; DWORD done = 0;
+    while (!quit) { try { if (!d) { d = open_hid_rw(find_via_path()); at = via_exchange(*d, {2, 4})[4] >= 5 ? 3 : 2; } auto a = via_exchange(*d, {2, 3}); if (a[0] != 2 || a[1] != 3) continue; fails = 0; bool ch = state.exchange(1) != 1; DWORD now = GetTickCount(); int seen = 0;
+            for (auto k : keys) { bool on = (a[at + k->r * 2] << 8 | a[at + 1 + k->r * 2]) >> k->c & 1; if (on != k->down) { ch = true; if (on) { if (k->n && now - k->up < 40) ++k->bounce; ++k->n; } else k->up = now; k->down = on; } seen += k->n > 0; }
             if (ch) InvalidateRect(win, nullptr, FALSE);
             if (seen == int(keys.size())) { if (!done) done = now | 1; else if (now - done > 6000) { PostMessage(win, WM_CLOSE, 0, 0); return; } } }
         catch (...) { d.reset(); if (++fails > 3 && state.exchange(2) != 2) InvalidateRect(win, nullptr, FALSE); }
