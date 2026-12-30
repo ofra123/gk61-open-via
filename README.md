@@ -193,10 +193,17 @@ python tests/run_all.py firmware/build/gk61_open_via.bin
 - `gk61-tool` is Windows only for now. VIA itself works anywhere with a Chromium browser.
 - Up to 6 normal keys at once, plus Ctrl, Shift, Alt and Win.
 - The browser may ask you to authorize the keyboard again after you unplug it.
+- The USB ID `1209:6159` comes from open-sk61 and is not registered with [pid.codes](https://pid.codes). It is fine for your own keyboard, but please don't sell devices that use it.
 
 ## Credits
 
 - [open-sk61](https://github.com/Invades/open-sk61) by Invades: the firmware and flashing tool this is built on
 - [VIA](https://github.com/the-via) and [QMK](https://qmk.fm) for the protocol and key codes
 
-Not affiliated with HK Gaming, Skyloong or VIA. Released under the [WTFPL](LICENSE), like the original.
+Released under the [WTFPL](LICENSE), like the original. The Windows tool also contains standard compiler libraries; see [third-party licenses](THIRD-PARTY-LICENSES.txt).
+
+## Disclaimer
+
+This is an unofficial hobby project. It is not affiliated with or endorsed by HK Gaming, Skyloong, Weltrend, VIA or QMK. Product names belong to their owners and are only used to say which hardware this works with. It contains no factory firmware.
+
+**It is provided "as is", without warranty of any kind.** Installing it may void your keyboard's warranty and could leave the keyboard unusable. The authors are not liable for any damage or loss that comes from using it.
