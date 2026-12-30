@@ -59,10 +59,11 @@ static uint8_t g_wait;
 static uint8_t g_flags = 1;          /* 1 restart the counter for each row, 2 store + show in one */
 static uint16_t g_chip_cfg[3], g_chip_was[3];
 static uint8_t g_selftest = 0xFF;    /* 0 = fine at full speed */
-/* What each output drives: light * 4 + colour (0 R, 1 G, 2 B), 0xFF = nothing. Chip 2 gets the first 16 bits. */
+/* What each output drives: light * 4 + colour (0 R, 1 G, 2 B), 0xFF = nothing. Chip 2 gets the first 16 bits.
+ * Chip 0 is red, chip 1 green, chip 2 blue. */
 #define L(n, c) (uint8_t)((n) * 4 + (c))
 #define CHIP(c) { L(1,c), L(2,c), L(3,c), L(4,c), L(5,c), L(6,c), L(7,c), L(8,c), L(9,c), L(10,c), L(11,c), L(12,c), L(13,c), L(14,c), 0xFF, 0xFF }
-static uint8_t g_map[3][16] = { CHIP(2), CHIP(1), CHIP(0) };
+static uint8_t g_map[3][16] = { CHIP(0), CHIP(1), CHIP(2) };
 
 static inline void edge_wait(void) { for (uint8_t i = g_wait; i; i--) __asm__ volatile("nop"); }
 static inline void dclk_hi(void) { GPIOB->BS = PIN_DCLK; edge_wait(); }

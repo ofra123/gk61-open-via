@@ -57,8 +57,8 @@ static void sim_write(gpio_port_t *g, int kind, uint32_t v) {
     if (!le && lastle) { command(le_clocks); le_clocks = 0; }
     if (sr >> 47 & 1) GPIOB->IN_DATA |= 0x8000; else GPIOB->IN_DATA &= ~0x8000u;
     lastclk = clk; lastle = le; }
-/* chip 2 red, chip 1 green, chip 0 blue; output n = light n+1 */
-static uint16_t lit(int led, int col) { return led == 0 || led > 14 ? 0 : shown[2 - col][led - 1]; }
+/* chip 0 red, chip 1 green, chip 2 blue (seen on the keyboard); output n = light n+1 */
+static uint16_t lit(int led, int col) { return led == 0 || led > 14 ? 0 : shown[col][led - 1]; }
 int main(void) {
     for (int q = 0; q < 4; q++) { sim_gpio[q][1] = 0xFFFF; sim_gpio[q][4] = 0; }
     rgb_config_t zero = {0}; *rgb_raw_config() = zero; rgb_init(); if (rgb_get_mode() != RGB_EFFECT_RAINBOW_WAVE) fail("does not start with the rainbow");
@@ -88,6 +88,9 @@ int main(void) {
         bool key = m == 5 || m == 22 || (m >= 24 && m <= 27), still = m == 1 || m == 6 || m == 11 || m == 23 || m == 28;
         if (m == 0 ? (lit_quiet || lit_keys) : key ? (lit_quiet || !lit_keys) : !lit_quiet) { printf("effect %d speed %d: quiet %ld keys %ld\n", m, sp, lit_quiet, lit_keys); fail("effect lights wrongly"); }
         if (m && !key && (still ? moved > 2 : moved < (sp ? 100 : 25))) { printf("effect %d speed %d moved %ld\n", m, sp, moved); fail("effect does not move as it should"); } }
+    /* a colour picked in VIA must reach the right chips: red, yellow, green, cyan, blue, magenta */
+    { static const uint8_t hue[6] = { 0, 43, 85, 128, 171, 213 }, on[6] = { 1, 3, 2, 6, 4, 5 }; rgb_set_mode(1); rgb_set_brightness(255); rgb_set_option(9, 2);
+      for (int k = 0; k < 6; k++) { rgb_set_color(hue[k], 255); for (int f = 0; f < 3; f++) { ms += 17; for (int j = 0; j < 7; j++) rgb_task(); } for (int j = 0; j < 5; j++) { t1.IF_OF = 0x10; rgb_timer1_irq(); } int got = 0; for (int c = 0; c < 3; c++) if (shown[c][4] > 40000) got |= 1 << c; else if (shown[c][4] > 6000) fail("a pure colour is not pure"); if (got != on[k]) { printf("hue %d lights chips %d, not %d\n", hue[k], got, on[k]); fail("red and blue mixed up"); } } rgb_set_option(9, 0); rgb_set_brightness(200); }
     /* idle switch-off and wake-up */
     rgb_set_mode(1); rgb_set_option(8, 1); for (int f = 0; f < 3400; f++) { ms += 17; for (int k = 0; k < 7; k++) rgb_task(); } if (g_scale != 200) fail("idle too early"); for (int f = 0; f < 300; f++) { ms += 17; for (int k = 0; k < 7; k++) rgb_task(); } if (g_scale) fail("idle does not switch off"); rgb_notify_keypress(1, 1); for (int f = 0; f < 3; f++) { ms += 17; for (int k = 0; k < 7; k++) rgb_task(); } if (g_scale != 200) fail("a key does not wake the lights"); rgb_set_option(8, 0);
     /* Fn held: the Windows key turns red while the lock is on, else the second colour, even with the lights off */

@@ -152,7 +152,7 @@ Found by measuring one keyboard. I hope it helps other projects.
 | Light power | `B8`, high = on |
 | Rows from the top | `B5`, `B7`, `B2`, `B10`, `B11`, low = on |
 
-Three **SM16136S** chips sit in a chain. Unlike on the SK61, each chip drives **one color for the whole row**. The first 16 bits sent go to red, then green, then blue. Output *n* is light *n + 1*.
+Three **SM16136S** chips sit in a chain. Unlike on the SK61, each chip drives **one color for the whole row**. The first 16 bits sent go to blue, then green, then red. Output *n* is light *n + 1*.
 
 The length of the latch pulse, counted in clocks, picks the command:
 
