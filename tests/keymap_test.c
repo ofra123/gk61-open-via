@@ -21,4 +21,16 @@ int main(void) { keymap_init();
     key(0, 1, 1); OK(rep[2] == KC_F1); key(0, 1, 0); key(4, 10, 0); OK(!keymap_active_layers());
     key(3, 1, 1); OK(rep[2] == KC_Z); key(3, 1, 0);
     key(4, 1, 1); OK(rep[0] == 0x08); key(4, 1, 0); keymap_set_win_lock(true); key(4, 1, 1); key(4, 0, 1); OK(rep[0] == 0x01); key(4, 1, 0); key(4, 0, 0); key(4, 11, 1); OK(rep[0] == 0); key(4, 11, 0); keymap_set_win_lock(false); key(4, 11, 1); OK(rep[0] == 0x80); key(4, 11, 0);
+    /* Fn + left Windows locks and unlocks, never types Windows, and is saved */
+    for (int on = 1; on >= 0; on--) { dirty = 0; key(4, 10, 1); key(4, 1, 1); OK(rep[0] == 0 && dirty == 1 && keymap_get_win_lock() == on); OK(keymap_layer_has_key(2, 4, 1) == 1 + on); key(4, 1, 0); key(4, 10, 0);
+        key(4, 1, 1); OK(rep[0] == (on ? 0 : 0x08)); key(4, 1, 0); key(4, 11, 1); OK(rep[0] == (on ? 0 : 0x80)); key(4, 11, 0); }
+    /* let go in the other order: still nothing typed, nothing stuck */
+    key(4, 10, 1); key(4, 1, 1); key(4, 10, 0); OK(rep[0] == 0); key(4, 1, 0); OK(rep[0] == 0 && keymap_get_win_lock()); keymap_set_win_lock(false);
+    /* the four keys right of Space, alone and with Fn */
+    static const uint8_t mod[4] = { 0x40, 0, 0x80, 0x10 }; static const uint16_t arrow[4] = { KC_LEFT, 0, KC_DOWN, KC_RGHT };
+    for (int i = 0; i < 4; i++) { if (i == 1) continue; key(4, 9 + i, 1); OK(rep[0] == mod[i] && !rep[2]); key(4, 9 + i, 0); key(4, 10, 1); key(4, 9 + i, 1); OK(rep[0] == 0 && rep[2] == arrow[i]); key(4, 9 + i, 0); key(4, 10, 0); OK(!rep[0] && !rep[2]); }
+    /* VIA's "Fn1 (Fn3)" and "Fn2 (Fn3)" */
+    keymap_set_keycode(0, 4, 12, 0x7C77); keymap_set_keycode(0, 4, 2, 0x7C78); keymap_set_keycode(2, 1, 1, KC_A); keymap_set_keycode(3, 1, 1, KC_C);
+    key(4, 12, 1); OK(keymap_active_layers() == 2); key(0, 1, 1); OK(rep[2] == KC_F1); key(0, 1, 0); key(4, 2, 1); OK(keymap_active_layers() == 0x0E); key(1, 1, 1); OK(rep[2] == KC_C); key(1, 1, 0);
+    key(4, 12, 0); OK(keymap_active_layers() == 4); key(1, 1, 1); OK(rep[2] == KC_A); key(1, 1, 0); key(4, 2, 0); OK(!keymap_active_layers()); key(1, 1, 1); OK(rep[2] == KC_Q); key(1, 1, 0);
     printf(bad ? "keymap test FAILED\n" : "keymap test passed\n"); return bad != 0; }

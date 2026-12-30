@@ -29,7 +29,7 @@
 - **28 lighting effects** plus off, with two colors, speed, brightness and direction
 - **Fn helper**: hold Fn and only the keys that do something light up
 - **Caps Lock light** on the Caps key or the whole keyboard, in any color
-- **Windows key lock** for games
+- **Windows key lock** for games: Fn + left Win
 - **Lights off when idle**, after 1 minute to 1 hour
 - **Everything is saved in the keyboard**, so it works on any computer
 
@@ -66,7 +66,7 @@ You need Windows and a second way to type, such as the on-screen keyboard, in ca
 
 The keyboard restarts by itself with a rainbow wave. The tool checks what it wrote before it restarts the keyboard.
 
-**Updating** uses the same command. Your keys, macros and light settings are kept.
+**Updating** uses the same command. Your keys, macros and light settings are kept, so new default shortcuts are not added to your layout. You can add them in VIA. Load the new `gk61_via.json` there too.
 
 ## Set up VIA
 
@@ -117,6 +117,7 @@ The four keys to the right of Space are Alt, **Fn**, Win and Ctrl, whatever is p
 | `F` `G` `H` | Mute, volume down, volume up |
 | `Z` `X` `C` | Lights on/off, next effect, next color |
 | `V` `B` `N` | Dimmer, brighter, faster |
+| Left `Win` | Lock or unlock both Windows keys. While you hold Fn, this key is red if the lock is on. |
 
 ## Recovery
 
@@ -191,6 +192,8 @@ python tests/run_all.py firmware/build/gk61_open_via.bin
 ## Good to know
 
 - `gk61-tool` is Windows only for now. VIA itself works anywhere with a Chromium browser.
+- Some VIA keys do nothing yet, such as mouse keys and one-shot layers.
+- `tests/key_check.cpp` shows the keyboard on screen and turns each key green when you press it.
 - Up to 6 normal keys at once, plus Ctrl, Shift, Alt and Win.
 - The browser may ask you to authorize the keyboard again after you unplug it.
 - The USB ID `1209:6159` comes from open-sk61 and is not registered with [pid.codes](https://pid.codes). It is fine for your own keyboard, but please don't sell devices that use it.

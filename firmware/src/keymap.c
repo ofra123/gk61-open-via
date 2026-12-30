@@ -19,13 +19,14 @@ static const uint16_t g_default_keymap[KEYMAP_LAYERS][MATRIX_ROWS][MATRIX_COLS] 
         { KC_LCTL, KC_LGUI, KC_LALT, KC_NO,   KC_NO,   KC_SPC,  KC_NO,   KC_NO,   KC_NO,   KC_RALT, MO(1),   KC_RGUI, KC_RCTL, KC_NO   },
     },
     /* Layer 1: Fn layer (F1-F12, Arrows on / RAlt RWin RCtrl, Nav, Media;
-     * Z X C V B N = lights on/off, next effect, next color, dimmer, brighter, faster) */
+     * Z X C V B N = lights on/off, next effect, next color, dimmer, brighter, faster;
+     * left Win = Windows key lock) */
     [1] = {
         { KC_GRV,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_TRNS },
         { KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_TRNS, KC_PSCR, KC_SCRL, KC_PAUS, KC_TRNS, KC_TRNS, KC_TRNS, KC_DEL  },
         { KC_TRNS, KC_MPLY, KC_MPRV, KC_MNXT, KC_MUTE, KC_VOLD, KC_VOLU, KC_INS,  KC_HOME, KC_PGUP, KC_TRNS, KC_TRNS, KC_TRNS, KC_NO   },
         { KC_TRNS, 0x7820,  0x7821,  0x7823,  0x7828,  0x7827,  0x7829,  KC_DEL,  KC_END,  KC_PGDN, KC_UP,   KC_NO,   KC_TRNS, KC_NO   },
-        { KC_TRNS, KC_TRNS, KC_TRNS, KC_NO,   KC_NO,   KC_TRNS, KC_NO,   KC_NO,   KC_NO,   KC_LEFT, KC_TRNS, KC_DOWN, KC_RGHT, KC_NO   },
+        { KC_TRNS, KC_WIN_LOCK, KC_TRNS, KC_NO, KC_NO, KC_TRNS, KC_NO,   KC_NO,   KC_NO,   KC_LEFT, KC_TRNS, KC_DOWN, KC_RGHT, KC_NO   },
     },
     /* Layer 2: User Layer 2 (transparent by default, editable live in VIA) */
     [2] = {
@@ -154,7 +155,7 @@ static void rebuild_reports(uint32_t now_ms) {
     uint8_t keys[6] = { 0 };
     uint8_t kcnt = 0;
     uint16_t cons = 0;
-    uint8_t mom_layers = 0;
+    uint8_t mom_layers = 0, tri = 0;
 
     for (uint8_t r = 0; r < MATRIX_ROWS; r++) {
         for (uint8_t c = 0; c < MATRIX_COLS; c++) {
@@ -174,6 +175,8 @@ static void rebuild_reports(uint32_t now_ms) {
 
             if (kc >= QK_MOMENTARY && kc < (QK_MOMENTARY + KEYMAP_LAYERS)) {
                 mom_layers |= (uint8_t)(1U << (kc - QK_MOMENTARY));
+            } else if (kc == QK_TRI_LOWER || kc == QK_TRI_UPPER) {
+                tri |= (kc == QK_TRI_LOWER) ? 0x02U : 0x04U;
             } else if (kc >= QK_MODS_MIN && kc <= QK_MODS_MAX) {
                 mods |= mod_bits_from_qmk5((uint8_t)((kc >> 8) & 0x1FU));
                 uint8_t base = (uint8_t)(kc & 0xFFU);
@@ -199,7 +202,7 @@ static void rebuild_reports(uint32_t now_ms) {
     if (g_win_lock) mods &= (uint8_t)~0x88U;            /* both Windows keys */
     macro_apply_to_report(&mods, keys, &kcnt);
 
-    g_momentary_layers = mom_layers;
+    g_momentary_layers = (uint8_t)(mom_layers | tri | (tri == 0x06U ? 0x08U : 0U));
     g_kbd_report[0] = mods;
     g_kbd_report[1] = 0;
     for (uint8_t i = 0; i < 6; i++) g_kbd_report[2 + i] = keys[i];
@@ -276,6 +279,11 @@ void keymap_task(bool matrix_changed) {
                         ks->kc = KC_NO;
                     } else if (kc >= QK_TOGGLE_LAYER && kc < (QK_TOGGLE_LAYER + KEYMAP_LAYERS)) {
                         g_toggled_layers ^= (uint8_t)(1U << (kc - QK_TOGGLE_LAYER));
+                        ks->state = KS_DOWN_RESOLVED;
+                        ks->kc = KC_NO;
+                    } else if (kc == KC_WIN_LOCK) {
+                        g_win_lock = !g_win_lock;
+                        storage_mark_dirty();
                         ks->state = KS_DOWN_RESOLVED;
                         ks->kc = KC_NO;
                     } else if (rgb_key(kc)) {
@@ -358,11 +366,13 @@ uint8_t keymap_active_layers(void) {
     return (uint8_t)(g_momentary_layers & 0x0EU);
 }
 
-bool keymap_layer_has_key(uint8_t layers, uint8_t row, uint8_t col) {
-    if (row >= MATRIX_ROWS || col >= MATRIX_COLS) return false;
-    for (uint8_t l = 1; l < KEYMAP_LAYERS; l++)
-        if (((layers >> l) & 1U) && g_keymap[l][row][col] > KC_TRNS) return true;
-    return false;
+uint8_t keymap_layer_has_key(uint8_t layers, uint8_t row, uint8_t col) {
+    if (row >= MATRIX_ROWS || col >= MATRIX_COLS) return 0;
+    for (uint8_t l = KEYMAP_LAYERS - 1U; l > 0; l--) {
+        uint16_t kc = g_keymap[l][row][col];
+        if (((layers >> l) & 1U) && kc > KC_TRNS) return (kc == KC_WIN_LOCK && g_win_lock) ? 2U : 1U;
+    }
+    return 0;
 }
 
 void keymap_set_win_lock(bool on) { g_win_lock = on; }

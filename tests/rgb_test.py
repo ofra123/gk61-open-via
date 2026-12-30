@@ -27,7 +27,7 @@ static void sim_pp(gpio_port_t *p, uint32_t m, bool h) { p->OMOD &= ~m; p->OEN &
 static void sim_od(gpio_port_t *p, uint32_t m, bool h) { p->OMOD |= m; p->OEN &= ~m; sim_write(p, h ? BS_ : BR_, m); }
 uint32_t timer_read_ms(void) { return ms; } void delay_us(uint32_t n) { (void)n; } void delay_ms(uint32_t n) { ms += n; }
 uint8_t usb_get_kbd_leds(void); static uint8_t leds; uint8_t usb_get_kbd_leds(void) { return leds; } static uint8_t layers; static uint16_t held[5]; uint16_t matrix_get_row(uint8_t r) { return held[r]; }
-uint8_t keymap_active_layers(void); uint8_t keymap_active_layers(void) { return layers; } bool keymap_layer_has_key(uint8_t l, uint8_t r, uint8_t c); bool keymap_layer_has_key(uint8_t l, uint8_t r, uint8_t c) { return l && r < 5 && c < 14 && ((r + c) & 1); }
+uint8_t keymap_active_layers(void); uint8_t keymap_active_layers(void) { return layers; } static bool locked; uint8_t keymap_layer_has_key(uint8_t l, uint8_t r, uint8_t c); uint8_t keymap_layer_has_key(uint8_t l, uint8_t r, uint8_t c) { if (locked && r == 4 && c == 1) return 2; return l && r < 5 && c < 14 && ((r + c) & 1); }
 #include "rgb_sim_src.c"
 /* Three pretend SM16136S: 16 stored words each, commands by clocks while the latch wire is high.
  * New words show at once and the counter restarts only if the settings say so. SLOW: drop bits when clocked without waits. */
@@ -90,6 +90,8 @@ int main(void) {
         if (m && !key && (still ? moved > 2 : moved < (sp ? 100 : 25))) { printf("effect %d speed %d moved %ld\n", m, sp, moved); fail("effect does not move as it should"); } }
     /* idle switch-off and wake-up */
     rgb_set_mode(1); rgb_set_option(8, 1); for (int f = 0; f < 3400; f++) { ms += 17; for (int k = 0; k < 7; k++) rgb_task(); } if (g_scale != 200) fail("idle too early"); for (int f = 0; f < 300; f++) { ms += 17; for (int k = 0; k < 7; k++) rgb_task(); } if (g_scale) fail("idle does not switch off"); rgb_notify_keypress(1, 1); for (int f = 0; f < 3; f++) { ms += 17; for (int k = 0; k < 7; k++) rgb_task(); } if (g_scale != 200) fail("a key does not wake the lights"); rgb_set_option(8, 0);
+    /* Fn held: the Windows key turns red while the lock is on, else the second colour, even with the lights off */
+    rgb_set_mode(0); rgb_set_option(10, 1); rgb_set_option(9, 0); rgb_set_color2(170, 255); layers = 2; for (int on = 0; on < 2; on++) { locked = on; for (int f = 0; f < 3; f++) { ms += 17; for (int k = 0; k < 7; k++) rgb_task(); } const uint8_t *p = g_fb[4][2]; if (on ? !(p[0] == 255 && !p[1] && !p[2]) : !(p[2] == 255 && !p[0])) fail("lock light"); if (g_scale < 100) fail("lock light too dim"); } layers = 0; locked = false;
     /* lighting keys */
     rgb_set_mode(4); for (int k = 0; k < 2; k++) { int b = k ? 0x7820 : 0x7842; rgb_key(b); if (rgb_get_mode()) fail("toggle off"); rgb_key(b); if (rgb_get_mode() != 4) fail("toggle on"); rgb_key(b + 1); if (rgb_get_mode() != 5) fail("next"); rgb_key(b + 2); if (rgb_get_mode() != 4) fail("previous"); rgb_set_brightness(250); rgb_key(b + 7); if (rgb_get_brightness() != 255) fail("brighter"); rgb_set_brightness(5); rgb_key(b + 8); if (rgb_get_brightness()) fail("dimmer"); }
     rgb_set_mode(28); rgb_key(0x7821); if (rgb_get_mode() != 1) fail("next wraps"); rgb_key(0x7822); if (rgb_get_mode() != 28) fail("previous wraps"); if (rgb_key(0x781F) || rgb_key(0x782B) || rgb_key(0x783F) || rgb_key(0x784D) || rgb_key(4)) fail("takes other keys");

@@ -441,5 +441,12 @@
   ],
   "keycodes": [
     "qmk_rgb_matrix_keycodes"
+  ],
+  "customKeycodes": [
+    {
+      "name": "Win\nLock",
+      "title": "Lock or unlock both Windows keys",
+      "shortName": "WinLk"
+    }
   ]
 }

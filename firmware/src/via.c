@@ -73,7 +73,7 @@ void via_process_packet(uint8_t data[RAW_EPSIZE]) {
                     }
                     break;
                 case 0x04: /* id_firmware_version */
-                    data[2] = 0; data[3] = 0; data[4] = 3; data[5] = 0;
+                    data[2] = 0; data[3] = 0; data[4] = 4; data[5] = 0;
                     break;
                 default:
                     data[0] = VIA_ID_UNHANDLED;

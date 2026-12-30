@@ -436,7 +436,9 @@ static void render_row(uint8_t r) {
     for (uint8_t i = 0; i < 14; i++) {
         uint8_t R = 0, G = 0, B = 0;
         if (hint) {
-            if (keymap_layer_has_key(layers, r, key_of(r, i))) hsv_to_rgb(g_cfg.hue2, g_cfg.sat2, 255, &R, &G, &B);
+            uint8_t has = keymap_layer_has_key(layers, r, key_of(r, i));
+            if (has == 2U) R = 255;             /* Windows key lock is on: red */
+            else if (has) hsv_to_rgb(g_cfg.hue2, g_cfg.sat2, 255, &R, &G, &B);
         } else if (caps_all) {
             hsv_to_rgb(g_cfg.caps_hue, g_cfg.caps_sat, 255, &R, &G, &B);
         } else if (!g_idle) {

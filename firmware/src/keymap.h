@@ -137,6 +137,9 @@
 #define QK_MACRO_0      0x7700
 #define QK_MACRO_MAX    0x770F
 #define QK_BOOT         0x7C00
+#define QK_TRI_LOWER    0x7C77 /* VIA "Fn1 (Fn3)": hold for layer 1, with the other one also layer 3 */
+#define QK_TRI_UPPER    0x7C78 /* VIA "Fn2 (Fn3)": hold for layer 2 */
+#define KC_WIN_LOCK     0x7E00 /* first custom key in gk61_via.json: turns the Windows key lock on or off */
 
 #define MO(layer)       (QK_MOMENTARY | ((layer) & 0x1F))
 #define TG(layer)       (QK_TOGGLE_LAYER | ((layer) & 0x1F))
@@ -155,8 +158,9 @@ uint16_t *keymap_raw_buffer(void);
 
 /* Layers held on right now, such as Fn (bit mask, 0 = none) */
 uint8_t keymap_active_layers(void);
-/* Does this key do something of its own on one of those layers? */
-bool keymap_layer_has_key(uint8_t layers, uint8_t row, uint8_t col);
+/* Does this key do something of its own on one of those layers? 0 = no, 1 = yes,
+ * 2 = it is the Windows lock key and the lock is on */
+uint8_t keymap_layer_has_key(uint8_t layers, uint8_t row, uint8_t col);
 /* Windows-key lock for games; macros still work */
 void keymap_set_win_lock(bool on);
 bool keymap_get_win_lock(void);
