@@ -1,0 +1,445 @@
+{
+  "name": "GK61",
+  "vendorId": "0x1209",
+  "productId": "0x6159",
+  "matrix": {
+    "rows": 5,
+    "cols": 14
+  },
+  "layouts": {
+    "keymap": [
+      [
+        "0,0",
+        "0,1",
+        "0,2",
+        "0,3",
+        "0,4",
+        "0,5",
+        "0,6",
+        "0,7",
+        "0,8",
+        "0,9",
+        "0,10",
+        "0,11",
+        "0,12",
+        {
+          "w": 2
+        },
+        "0,13"
+      ],
+      [
+        {
+          "w": 1.5
+        },
+        "1,0",
+        "1,1",
+        "1,2",
+        "1,3",
+        "1,4",
+        "1,5",
+        "1,6",
+        "1,7",
+        "1,8",
+        "1,9",
+        "1,10",
+        "1,11",
+        "1,12",
+        {
+          "w": 1.5
+        },
+        "1,13"
+      ],
+      [
+        {
+          "w": 1.75
+        },
+        "2,0",
+        "2,1",
+        "2,2",
+        "2,3",
+        "2,4",
+        "2,5",
+        "2,6",
+        "2,7",
+        "2,8",
+        "2,9",
+        "2,10",
+        "2,11",
+        {
+          "w": 2.25
+        },
+        "2,12"
+      ],
+      [
+        {
+          "w": 2.25
+        },
+        "3,0",
+        "3,1",
+        "3,2",
+        "3,3",
+        "3,4",
+        "3,5",
+        "3,6",
+        "3,7",
+        "3,8",
+        "3,9",
+        "3,10",
+        {
+          "w": 2.75
+        },
+        "3,12"
+      ],
+      [
+        {
+          "w": 1.25
+        },
+        "4,0",
+        {
+          "w": 1.25
+        },
+        "4,1",
+        {
+          "w": 1.25
+        },
+        "4,2",
+        {
+          "w": 6.25
+        },
+        "4,5",
+        {
+          "w": 1.25
+        },
+        "4,9",
+        {
+          "w": 1.25
+        },
+        "4,10",
+        {
+          "w": 1.25
+        },
+        "4,11",
+        {
+          "w": 1.25
+        },
+        "4,12"
+      ]
+    ]
+  },
+  "menus": [
+    {
+      "label": "Lighting",
+      "content": [
+        {
+          "label": "Key Lights",
+          "content": [
+            {
+              "label": "Brightness",
+              "type": "range",
+              "options": [
+                0,
+                255
+              ],
+              "content": [
+                "id_qmk_rgb_matrix_brightness",
+                3,
+                1
+              ]
+            },
+            {
+              "label": "Effect",
+              "type": "dropdown",
+              "options": [
+                [
+                  "Off",
+                  0
+                ],
+                [
+                  "Solid Color",
+                  1
+                ],
+                [
+                  "Breathing",
+                  2
+                ],
+                [
+                  "Breathing Rainbow",
+                  10
+                ],
+                [
+                  "Rainbow Wave",
+                  4
+                ],
+                [
+                  "Rainbow Cycle",
+                  3
+                ],
+                [
+                  "Rainbow Still",
+                  6
+                ],
+                [
+                  "Rainbow Up and Down",
+                  7
+                ],
+                [
+                  "Rainbow Pinwheel",
+                  8
+                ],
+                [
+                  "Rainbow From Center",
+                  9
+                ],
+                [
+                  "Two-Color Fade",
+                  11
+                ],
+                [
+                  "Two-Color Wave",
+                  12
+                ],
+                [
+                  "Two-Color Swirl",
+                  13
+                ],
+                [
+                  "Scanner",
+                  14
+                ],
+                [
+                  "Chase",
+                  15
+                ],
+                [
+                  "Twinkle",
+                  16
+                ],
+                [
+                  "Twinkle Rainbow",
+                  17
+                ],
+                [
+                  "Digital Rain",
+                  18
+                ],
+                [
+                  "Fire",
+                  19
+                ],
+                [
+                  "Ocean",
+                  20
+                ],
+                [
+                  "Aurora",
+                  21
+                ],
+                [
+                  "Key Press: Glow",
+                  5
+                ],
+                [
+                  "Key Press: Rainbow Glow",
+                  22
+                ],
+                [
+                  "Key Press: Flash Second Color",
+                  23
+                ],
+                [
+                  "Key Press: Cross",
+                  24
+                ],
+                [
+                  "Key Press: Ripple",
+                  25
+                ],
+                [
+                  "Key Press: Rainbow Ripple",
+                  26
+                ],
+                [
+                  "Key Press: Heat Map",
+                  27
+                ],
+                [
+                  "Gaming (WASD + Arrows)",
+                  28
+                ]
+              ],
+              "content": [
+                "id_qmk_rgb_matrix_effect",
+                3,
+                2
+              ]
+            },
+            {
+              "showIf": "{id_qmk_rgb_matrix_effect} != 0 && {id_qmk_rgb_matrix_effect} != 1 && {id_qmk_rgb_matrix_effect} != 6 && {id_qmk_rgb_matrix_effect} != 11 && {id_qmk_rgb_matrix_effect} != 28",
+              "label": "Effect Speed",
+              "type": "range",
+              "options": [
+                0,
+                255
+              ],
+              "content": [
+                "id_qmk_rgb_matrix_effect_speed",
+                3,
+                3
+              ]
+            },
+            {
+              "showIf": "{id_qmk_rgb_matrix_effect} == 4 || {id_qmk_rgb_matrix_effect} == 3 || {id_qmk_rgb_matrix_effect} == 6 || {id_qmk_rgb_matrix_effect} == 7 || {id_qmk_rgb_matrix_effect} == 8 || {id_qmk_rgb_matrix_effect} == 9 || {id_qmk_rgb_matrix_effect} == 11 || {id_qmk_rgb_matrix_effect} == 12 || {id_qmk_rgb_matrix_effect} == 13 || {id_qmk_rgb_matrix_effect} == 14 || {id_qmk_rgb_matrix_effect} == 15 || {id_qmk_rgb_matrix_effect} == 20 || {id_qmk_rgb_matrix_effect} == 21",
+              "label": "Reverse Direction",
+              "type": "toggle",
+              "content": [
+                "id_rgb_reverse",
+                3,
+                7
+              ]
+            },
+            {
+              "showIf": "{id_qmk_rgb_matrix_effect} == 1 || {id_qmk_rgb_matrix_effect} == 2 || {id_qmk_rgb_matrix_effect} == 5 || {id_qmk_rgb_matrix_effect} == 11 || {id_qmk_rgb_matrix_effect} == 12 || {id_qmk_rgb_matrix_effect} == 13 || {id_qmk_rgb_matrix_effect} == 14 || {id_qmk_rgb_matrix_effect} == 15 || {id_qmk_rgb_matrix_effect} == 16 || {id_qmk_rgb_matrix_effect} == 18 || {id_qmk_rgb_matrix_effect} == 23 || {id_qmk_rgb_matrix_effect} == 24 || {id_qmk_rgb_matrix_effect} == 25 || {id_qmk_rgb_matrix_effect} == 28",
+              "label": "Color",
+              "type": "color",
+              "content": [
+                "id_qmk_rgb_matrix_color",
+                3,
+                4
+              ]
+            },
+            {
+              "label": "Second Color (also Fn keys)",
+              "type": "color",
+              "content": [
+                "id_rgb_color2",
+                3,
+                6
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Extras",
+          "content": [
+            {
+              "label": "Light Up Fn Keys While Holding Fn",
+              "type": "toggle",
+              "content": [
+                "id_rgb_show_layer",
+                3,
+                10
+              ]
+            },
+            {
+              "label": "Turn Lights Off When Idle",
+              "type": "dropdown",
+              "options": [
+                [
+                  "Never",
+                  0
+                ],
+                [
+                  "1 minute",
+                  1
+                ],
+                [
+                  "3 minutes",
+                  3
+                ],
+                [
+                  "5 minutes",
+                  5
+                ],
+                [
+                  "10 minutes",
+                  10
+                ],
+                [
+                  "30 minutes",
+                  30
+                ],
+                [
+                  "1 hour",
+                  60
+                ]
+              ],
+              "content": [
+                "id_rgb_idle",
+                3,
+                8
+              ]
+            },
+            {
+              "label": "Caps Lock Light",
+              "type": "dropdown",
+              "options": [
+                [
+                  "Caps key",
+                  0
+                ],
+                [
+                  "Whole keyboard",
+                  1
+                ],
+                [
+                  "None",
+                  2
+                ]
+              ],
+              "content": [
+                "id_caps_style",
+                3,
+                9
+              ]
+            },
+            {
+              "showIf": "{id_caps_style} != 2",
+              "label": "Caps Lock Color",
+              "type": "color",
+              "content": [
+                "id_capslock_color",
+                3,
+                5
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Keys",
+      "content": [
+        {
+          "label": "Key Options",
+          "content": [
+            {
+              "label": "Lock Windows Key (Gaming)",
+              "type": "toggle",
+              "content": [
+                "id_win_lock",
+                4,
+                2
+              ]
+            },
+            {
+              "label": "Tap-Hold Time (ms)",
+              "type": "range",
+              "options": [
+                50,
+                500
+              ],
+              "content": [
+                "id_tapping_term",
+                4,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "keycodes": [
+    "qmk_rgb_matrix_keycodes"
+  ]
+}
